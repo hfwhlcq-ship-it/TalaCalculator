@@ -132,22 +132,39 @@ private fun GoldCalculatorApp() {
                     .verticalScroll(rememberScrollState()).padding(horizontal = 17.dp).padding(bottom = 18.dp)) {
                     when (page) {
                         CalcPage.HOME -> {
-                            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp))
-                                .background(Brush.linearGradient(listOf(Color(0xFFF1D58D), Color(0xFFC49A45), Color(0xFF8C672C))))
-                                .padding(22.dp)) {
+                            Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                                BrandMark(Modifier.size(54.dp))
+                                Spacer(Modifier.width(13.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text("ماشین حساب طلافروشی", color = Gold, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text("محاسبات تخصصی طلا • نسخه شخصی", color = Muted, fontSize = 10.sp)
+                                }
+                                Text("آفلاین", color = Gold, fontSize = 10.sp, modifier = Modifier.clip(CircleShape).background(GoldSoft).padding(horizontal = 12.dp, vertical = 8.dp))
+                            }
+                            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
+                                .background(Brush.linearGradient(listOf(Color(0xFF49391E), Color(0xFF282217), Color(0xFF17191F))))
+                                .padding(21.dp)) {
                                 Column {
-                                    Text("محاسبات طلا، سریع و دقیق", color = Color(0xFF241B0D), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text("ابزارهای روزانه طلافروشی در یک‌جا", color = Color(0xFF3B2D18), fontSize = 11.sp,
-                                        modifier = Modifier.padding(top = 5.dp))
-                                    Button(onClick = { page = CalcPage.SELL },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Black, contentColor = Gold),
-                                        shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(top = 13.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text("داشبورد طلافروشی", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            Text("محاسبه‌های روزانه،\nساده و دقیق", color = White, fontSize = 23.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 8.dp))
+                                        }
+                                        BrandMark(Modifier.size(76.dp))
+                                    }
+                                    Text("فروش، خرید، آب‌شده و تبدیل عیار در یک محیط حرفه‌ای", color = Color(0xFFC7BDA8), fontSize = 11.sp, modifier = Modifier.padding(top = 9.dp))
+                                    Button(onClick = { page = CalcPage.SELL }, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(top = 17.dp).height(49.dp)) {
+                                        Icon(Icons.Outlined.Calculate, contentDescription = null, modifier = Modifier.size(19.dp))
+                                        Spacer(Modifier.width(8.dp))
                                         Text("شروع محاسبه فروش", fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
-                            Text("ابزارهای محاسبه", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(top = 19.dp, bottom = 10.dp))
+                            Row(Modifier.fillMaxWidth().padding(top = 21.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("ابزارهای کاربردی", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.weight(1f))
+                                Text("۶ ابزار", color = Muted, fontSize = 10.sp)
+                            }
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 MenuCard("محاسبه فروش", Icons.Outlined.Calculate, Modifier.weight(1f)) { page = CalcPage.SELL }
                                 MenuCard("محاسبه خرید", Icons.Outlined.ShoppingCart, Modifier.weight(1f)) { page = CalcPage.BUY }
@@ -160,11 +177,20 @@ private fun GoldCalculatorApp() {
                                 MenuCard("ماشین حساب", Icons.Outlined.Calculate, Modifier.weight(1f)) { page = CalcPage.BASIC }
                                 MenuCard("سوابق محاسبات", Icons.Outlined.History, Modifier.weight(1f)) { page = CalcPage.HISTORY }
                             }
-                            Card(colors = CardDefaults.cardColors(containerColor = Panel),
-                                shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(top = 14.dp)) {
-                                Text("✓  محاسبه آفلاین  •  مالیات کاملاً دستی و پیش‌فرض صفر",
-                                    color = Muted, fontSize = 11.sp, modifier = Modifier.padding(15.dp))
+                            Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(19.dp), modifier = Modifier.fillMaxWidth().padding(top = 15.dp, bottom = 8.dp)) {
+                                Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(GoldSoft), contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Outlined.History, contentDescription = null, tint = Gold)
+                                    }
+                                    Spacer(Modifier.width(11.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text("آخرین محاسبات", color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                        Text(if (history.isEmpty()) "هنوز محاسبه‌ای ذخیره نشده است" else history.first(), color = Muted, fontSize = 10.sp, maxLines = 1)
+                                    }
+                                    TextButton(onClick = { page = CalcPage.HISTORY }) { Text("مشاهده", color = Gold, fontSize = 11.sp) }
+                                }
                             }
+                            Text("محاسبات آفلاین • مالیات دستی و پیش‌فرض صفر", color = Muted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp))
                         }
                         CalcPage.SELL -> SellScreen { saveResult(context, it) { history = it } }
                         CalcPage.BUY -> BuyScreen { saveResult(context, it) { history = it } }
@@ -185,12 +211,23 @@ private fun saveResult(context: android.content.Context, line: String, update: (
     update(list)
 }
 @Composable
+private fun BrandMark(modifier: Modifier = Modifier) {
+    Box(modifier.clip(RoundedCornerShape(18.dp))
+        .background(Brush.linearGradient(listOf(Color(0xFFF4D98F), Color(0xFFC3953E), Color(0xFF765322)))),
+        contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().padding(5.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF111318)), contentAlignment = Alignment.Center) {
+            Text("◆", color = Color(0xFFE2BD67), fontSize = 43.sp, fontWeight = FontWeight.Black)
+            Icon(Icons.Outlined.Calculate, contentDescription = "الماس و ماشین حساب", tint = Color(0xFF17191F), modifier = Modifier.size(24.dp))
+        }
+    }
+}
+@Composable
 private fun MenuCard(title: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = modifier.padding(vertical = 5.dp).height(118.dp),
+    Card(onClick = onClick, modifier = modifier.padding(vertical = 5.dp).height(108.dp),
         colors = CardDefaults.cardColors(containerColor = Panel),
         shape = RoundedCornerShape(19.dp), elevation = CardDefaults.cardElevation(2.dp)) {
         Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Box(Modifier.size(39.dp).clip(RoundedCornerShape(12.dp)).background(GoldSoft),
+            Box(Modifier.size(43.dp).clip(RoundedCornerShape(13.dp)).background(GoldSoft),
                 contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = Gold, modifier = Modifier.size(22.dp))
             }
