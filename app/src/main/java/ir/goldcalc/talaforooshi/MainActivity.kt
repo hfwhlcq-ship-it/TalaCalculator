@@ -4,6 +4,18 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.ShoppingCart
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Scale
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -18,17 +30,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextAlign
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 
-private val Black = Color(0xFF101010)
-private val Panel = Color(0xFF1D1D1D)
-private val Gold = Color(0xFFD6B45A)
-private val White = Color(0xFFF4F0E5)
-private val Muted = Color(0xFFB8B1A0)
+private val Black = Color(0xFF090A0D)
+private val Panel = Color(0xFF17191F)
+private val Gold = Color(0xFFE2BD67)
+private val White = Color(0xFFF5F0E5)
+private val Muted = Color(0xFF9A9DA5)
+private val GoldSoft = Color(0xFF342B1B)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,7 +53,7 @@ class MainActivity : ComponentActivity() {
 
 private enum class CalcPage(val title: String) {
     HOME("خانه"), SELL("محاسبه فروش"), BUY("محاسبه خرید"),
-    MELT("آب‌شده و عیار"), CONVERT("تبدیل عیار"), BASIC("ماشین حساب")
+    MELT("آب‌شده و عیار"), CONVERT("تبدیل عیار"), BASIC("ماشین حساب"), HISTORY("سوابق")
 }
 private fun dec(s: String): BigDecimal = try {
     BigDecimal(s.trim().replace(",", "").replace("٫", ".").ifBlank { "0" })
@@ -58,47 +72,109 @@ private fun GoldCalculatorApp() {
     val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) {
         history = context.getSharedPreferences("calc_history", 0)
-            .getString("items", "")!!.split("\n").filter { it.isNotBlank() }
+            .getString("items", "").orEmpty().split("\n").filter { it.isNotBlank() }
     }
     MaterialTheme(colorScheme = darkColorScheme(
         background = Black, surface = Panel, primary = Gold,
         onPrimary = Black, onBackground = White, onSurface = White
     )) {
-        Column(Modifier.fillMaxSize().background(Black).padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("◆", color = Gold, fontSize = 30.sp)
-                Spacer(Modifier.width(10.dp))
-                Column {
-                    Text("ماشین حساب طلافروشی", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    Text("محاسبات دقیق • نسخه شخصی", color = Muted, fontSize = 11.sp)
+        Scaffold(
+            containerColor = Black,
+            bottomBar = {
+                NavigationBar(containerColor = Color(0xFF111318), tonalElevation = 0.dp) {
+                    val tabs = listOf(CalcPage.HOME, CalcPage.SELL, CalcPage.BUY, CalcPage.BASIC)
+                    tabs.forEach { item ->
+                        val icon = when (item) {
+                            CalcPage.HOME -> Icons.Outlined.Home
+                            CalcPage.SELL, CalcPage.BASIC -> Icons.Outlined.Calculate
+                            else -> Icons.Outlined.ShoppingCart
+                        }
+                        NavigationBarItem(
+                            selected = page == item, onClick = { page = item },
+                            icon = { Icon(icon, contentDescription = item.title) },
+                            label = { Text(item.title, fontSize = 10.sp) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Black, selectedTextColor = Gold,
+                                indicatorColor = Gold, unselectedIconColor = Muted,
+                                unselectedTextColor = Muted
+                            )
+                        )
+                    }
                 }
             }
-            Spacer(Modifier.height(18.dp))
-            if (page == CalcPage.HOME) {
-                Text("ابزار محاسبه را انتخاب کن", color = White, fontSize = 17.sp)
-                Spacer(Modifier.height(12.dp))
-                CalcPage.entries.filter { it != CalcPage.HOME }.forEach { item ->
-                    MenuCard(item.title) { page = item }
+        ) { inset ->
+            Column(Modifier.fillMaxSize().padding(inset).background(Black)) {
+                if (page == CalcPage.HOME) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 17.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(Modifier.size(48.dp).clip(RoundedCornerShape(15.dp))
+                            .background(Brush.linearGradient(listOf(Color(0xFFF5DFA0), Gold, Color(0xFF98702D)))),
+                            contentAlignment = Alignment.Center) {
+                            Text("◆", color = Black, fontSize = 29.sp, fontWeight = FontWeight.Black)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("ماشین حساب طلافروشی", color = Gold, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text("محاسبات تخصصی طلا • نسخه شخصی", color = Muted, fontSize = 10.sp)
+                        }
+                        Text("آفلاین", color = Gold, fontSize = 10.sp,
+                            modifier = Modifier.clip(CircleShape).background(GoldSoft).padding(horizontal = 11.dp, vertical = 7.dp))
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { page = CalcPage.HOME }) { Text("‹  خانه", color = Gold) }
+                        Text(page.title, color = White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { page = CalcPage.HOME }) { Text("بازگشت", color = Gold) }
-                    Text(page.title, color = Gold, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                }
-                Spacer(Modifier.height(10.dp))
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                Column(Modifier.weight(1f).fillMaxWidth()
+                    .verticalScroll(rememberScrollState()).padding(horizontal = 17.dp).padding(bottom = 18.dp)) {
                     when (page) {
+                        CalcPage.HOME -> {
+                            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp))
+                                .background(Brush.linearGradient(listOf(Color(0xFFF1D58D), Color(0xFFC49A45), Color(0xFF8C672C))))
+                                .padding(22.dp)) {
+                                Column {
+                                    Text("محاسبات طلا، سریع و دقیق", color = Color(0xFF241B0D), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text("ابزارهای روزانه طلافروشی در یک‌جا", color = Color(0xFF3B2D18), fontSize = 11.sp,
+                                        modifier = Modifier.padding(top = 5.dp))
+                                    Button(onClick = { page = CalcPage.SELL },
+                                        colors = ButtonDefaults.buttonColors(containerColor = Black, contentColor = Gold),
+                                        shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(top = 13.dp)) {
+                                        Text("شروع محاسبه فروش", fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                            Text("ابزارهای محاسبه", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(top = 19.dp, bottom = 10.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                MenuCard("محاسبه فروش", Icons.Outlined.Calculate, Modifier.weight(1f)) { page = CalcPage.SELL }
+                                MenuCard("محاسبه خرید", Icons.Outlined.ShoppingCart, Modifier.weight(1f)) { page = CalcPage.BUY }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                MenuCard("آب‌شده و عیار", Icons.Outlined.Scale, Modifier.weight(1f)) { page = CalcPage.MELT }
+                                MenuCard("تبدیل عیار", Icons.Outlined.SwapHoriz, Modifier.weight(1f)) { page = CalcPage.CONVERT }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                MenuCard("ماشین حساب", Icons.Outlined.Calculate, Modifier.weight(1f)) { page = CalcPage.BASIC }
+                                MenuCard("سوابق محاسبات", Icons.Outlined.History, Modifier.weight(1f)) { page = CalcPage.HISTORY }
+                            }
+                            Card(colors = CardDefaults.cardColors(containerColor = Panel),
+                                shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(top = 14.dp)) {
+                                Text("✓  محاسبه آفلاین  •  مالیات کاملاً دستی و پیش‌فرض صفر",
+                                    color = Muted, fontSize = 11.sp, modifier = Modifier.padding(15.dp))
+                            }
+                        }
                         CalcPage.SELL -> SellScreen { saveResult(context, it) { history = it } }
                         CalcPage.BUY -> BuyScreen { saveResult(context, it) { history = it } }
                         CalcPage.MELT -> MeltScreen { saveResult(context, it) { history = it } }
                         CalcPage.CONVERT -> ConvertScreen { saveResult(context, it) { history = it } }
                         CalcPage.BASIC -> BasicScreen { saveResult(context, it) { history = it } }
-                        else -> Unit
+                        CalcPage.HISTORY -> HistoryScreen(history)
                     }
                 }
             }
-            Text("تومان • درصدها دستی • مالیات پیش‌فرض صفر", color = Muted,
-                fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp))
         }
     }
 }
@@ -109,13 +185,16 @@ private fun saveResult(context: android.content.Context, line: String, update: (
     update(list)
 }
 @Composable
-private fun MenuCard(title: String, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-        colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(14.dp)) {
-        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("◆", color = Gold, fontSize = 18.sp)
-            Spacer(Modifier.width(12.dp))
-            Text(title, color = White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+private fun MenuCard(title: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Card(onClick = onClick, modifier = modifier.padding(vertical = 5.dp).height(118.dp),
+        colors = CardDefaults.cardColors(containerColor = Panel),
+        shape = RoundedCornerShape(19.dp), elevation = CardDefaults.cardElevation(2.dp)) {
+        Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Box(Modifier.size(39.dp).clip(RoundedCornerShape(12.dp)).background(GoldSoft),
+                contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = Gold, modifier = Modifier.size(22.dp))
+            }
+            Text(title, color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -127,19 +206,20 @@ private fun NumberField(label: String, value: String, onValue: (String) -> Unit)
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Gold, unfocusedBorderColor = Muted,
+            focusedBorderColor = Gold, unfocusedBorderColor = Color(0xFF393D45),
             focusedTextColor = White, unfocusedTextColor = White,
-            cursorColor = Gold, focusedLabelColor = Gold
+            cursorColor = Gold, focusedLabelColor = Gold,
+            focusedContainerColor = Panel, unfocusedContainerColor = Panel
         )
     )
 }
 @Composable
 private fun ResultPanel(label: String, result: BigDecimal, onSave: (() -> Unit)? = null) {
     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF292416)),
-        modifier = Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(14.dp)) {
-        Column(Modifier.padding(16.dp)) {
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.padding(18.dp)) {
             Text(label, color = Muted, fontSize = 13.sp)
-            Text(fmt(result), color = Gold, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+            Text(fmt(result), color = Gold, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
             Text("تومان", color = Muted, fontSize = 11.sp)
             if (onSave != null) TextButton(onClick = onSave) { Text("ذخیره در سوابق", color = Gold) }
         }
@@ -231,5 +311,22 @@ private fun BasicScreen(save: (String) -> Unit) {
     NumberField("عدد دوم", b) { b = it }
     ResultPanel("نتیجه", result) {
         save("ماشین حساب | " + a + " " + op + " " + b + " = " + fmt(result))
+    }
+}
+
+@Composable
+private fun HistoryScreen(items: List<String>) {
+    Text("سوابق محاسبات", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(top = 8.dp, bottom = 12.dp))
+    if (items.isEmpty()) {
+        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
+            Text("هنوز محاسبه‌ای ذخیره نشده است.", color = Muted,
+                modifier = Modifier.fillMaxWidth().padding(24.dp), textAlign = TextAlign.Center)
+        }
+    } else items.forEachIndexed { index, item ->
+        Card(colors = CardDefaults.cardColors(containerColor = Panel),
+            shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Text("${index + 1}.  $item", color = White, fontSize = 12.sp, modifier = Modifier.padding(14.dp))
+        }
     }
 }
